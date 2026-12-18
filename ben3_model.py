@@ -146,8 +146,15 @@ class BEN3Model(_NativeBgModel):
         return mask.clamp(0, 1).to(dev), aux.float().to(dev)
 
     # native RemoveBackground() compatibility
-    def encode_image(self, image):
-        return self.predict(image, self.image_size, "auto")[0]
+    def encode_image(self, image, image_size=None):
+        """Accept both old and new ComfyUI RemoveBackground nodes.
+
+        Old ComfyUI calls encode_image(image); new ComfyUI calls
+        encode_image(image, image_size=resolution).  The optional kwarg keeps
+        the same model usable on either version without patching ComfyUI.
+        """
+        size = int(image_size) if image_size else self.image_size
+        return self.predict(image, size, "auto")[0]
 
     def __repr__(self):
         return (f"<BEN3Model {self.filename!r} size={self.image_size} "
